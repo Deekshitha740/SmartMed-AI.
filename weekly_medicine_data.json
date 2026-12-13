@@ -1,0 +1,149 @@
+[
+    {
+        "day": "Monday",
+        "session": "Morning",
+        "medicine_name": "Not assigned",
+        "time": "08:00",
+        "status": "Package Removal Detected"
+    },
+    {
+        "day": "Monday",
+        "session": "Afternoon",
+        "medicine_name": "Not assigned",
+        "time": "13:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Monday",
+        "session": "Night",
+        "medicine_name": "Not assigned",
+        "time": "20:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Tuesday",
+        "session": "Morning",
+        "medicine_name": "Not assigned",
+        "time": "08:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Tuesday",
+        "session": "Afternoon",
+        "medicine_name": "Not assigned",
+        "time": "13:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Tuesday",
+        "session": "Night",
+        "medicine_name": "Not assigned",
+        "time": "20:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Wednesday",
+        "session": "Morning",
+        "medicine_name": "Not assigned",
+        "time": "08:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Wednesday",
+        "session": "Afternoon",
+        "medicine_name": "Not assigned",
+        "time": "13:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Wednesday",
+        "session": "Night",
+        "medicine_name": "Not assigned",
+        "time": "20:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Thursday",
+        "session": "Morning",
+        "medicine_name": "Not assigned",
+        "time": "08:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Thursday",
+        "session": "Afternoon",
+        "medicine_name": "Not assigned",
+        "time": "13:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Thursday",
+        "session": "Night",
+        "medicine_name": "Not assigned",
+        "time": "20:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Friday",
+        "session": "Morning",
+        "medicine_name": "Not assigned",
+        "time": "08:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Friday",
+        "session": "Afternoon",
+        "medicine_name": "Not assigned",
+        "time": "13:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Friday",
+        "session": "Night",
+        "medicine_name": "Not assigned",
+        "time": "20:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Saturday",
+        "session": "Morning",
+        "medicine_name": "Not assigned",
+        "time": "08:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Saturday",
+        "session": "Afternoon",
+        "medicine_name": "Not assigned",
+        "time": "13:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Saturday",
+        "session": "Night",
+        "medicine_name": "Not assigned",
+        "time": "20:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Sunday",
+        "session": "Morning",
+        "medicine_name": "Not assigned",
+        "time": "08:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Sunday",
+        "session": "Afternoon",
+        "medicine_name": "Not assigned",
+        "time": "13:00",
+        "status": "Pending"
+    },
+    {
+        "day": "Sunday",
+        "session": "Night",
+        "medicine_name": "Not assigned",
+        "time": "20:00",
+        "status": "Pending"
+    }
+]
