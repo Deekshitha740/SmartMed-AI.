@@ -1129,6 +1129,103 @@ def patient_history_report(pid):
     <h3>Total Removals: {{rows|length}}</h3>
 
     <p>Days with observations: {{active_days}}</p>
+    <h2>Daily Medicine Removal Graph</h2>
+
+<p>Number of recorded package removals per day</p>
+
+<div style="overflow-x:auto">
+
+<div id="dailyGraph" style="
+display:flex;
+align-items:flex-end;
+gap:12px;
+min-height:200px;
+padding:15px;
+border-bottom:2px solid #cccccc;">
+</div>
+
+</div>
+
+<script>
+
+(function(){
+
+const records = {{rows|tojson}};
+
+const startDate = new Date(
+    {{start.isoformat()|tojson}} + "T00:00:00Z"
+);
+
+const totalDays = {{days}};
+
+const values = [];
+
+for(let i=0;i<totalDays;i++){
+
+    const current = new Date(startDate);
+
+    current.setUTCDate(
+        current.getUTCDate()+i
+    );
+
+    const iso = current.toISOString().slice(0,10);
+
+    const parts = iso.split("-");
+
+    const key = parts[2]+"-"+parts[1]+"-"+parts[0];
+
+    const count = records.filter(
+        r => r.when.startsWith(key)
+    ).length;
+
+    values.push({
+        label:parts[2]+"-"+parts[1],
+        count:count
+    });
+}
+
+const maximum = Math.max(
+    1, ...values.map(v=>v.count)
+);
+
+const graph = document.getElementById("dailyGraph");
+
+for(const value of values){
+
+    const column = document.createElement("div");
+
+    column.style.cssText =
+    "min-width:44px;flex:1;text-align:center;";
+
+    const number = document.createElement("strong");
+
+    number.textContent = value.count;
+
+    const bar = document.createElement("div");
+
+    bar.style.cssText =
+    "background:#087f84;" +
+    "width:26px;" +
+    "border-radius:5px 5px 0 0;" +
+    "margin:5px auto;";
+
+    bar.style.height =
+    (value.count / maximum * 140) + "px";
+
+    const label = document.createElement("small");
+
+    label.textContent = value.label;
+
+    column.appendChild(number);
+    column.appendChild(bar);
+    column.appendChild(label);
+
+    graph.appendChild(column);
+}
+
+})();
+
+</script>
 
     {% for slot, count in counts.items() %}
 
