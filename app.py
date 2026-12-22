@@ -1069,8 +1069,6 @@ def legacy():
         """,
         records=records
     )
-
-
 @app.post("/api/device/sync")
 def device_sync():
 
@@ -1080,7 +1078,6 @@ def device_sync():
         supplied.encode(),
         DEVICE_KEY.encode()
     ):
-
         return jsonify(error="Unauthorized"), 401
 
     incoming = request.get_json(silent=True)
@@ -1089,11 +1086,7 @@ def device_sync():
         return jsonify(error="Invalid data"), 400
 
     for slot in SLOTS:
-
-        if incoming.get(slot) not in [
-            "PRESENT", "EMPTY"
-        ]:
-
+        if incoming.get(slot) not in ["PRESENT", "EMPTY"]:
             return jsonify(error="Invalid sensor"), 400
 
     now = datetime.now(TZ)
@@ -1102,4 +1095,95 @@ def device_sync():
 
     def update(p):
 
-        if not p o
+        if not p or not p.get("name"):
+            raise ValueError("Register patient")
+
+        schedule = p.get("schedule", {})
+        previous = p.get("device", {})
+
+        events = p.setdefault("events", {})
+        observed = events.setdefault(today, {})
+
+        revisions = {
+            s: schedule[s]["revision"]
+            for s in SLOTS if s in schedule
+        }
+
+        for slot in SLOTS:
+
+            entry = schedule.get(slot)
+
+            if not entry:
+                continue
+
+            revision = entry["revision"]
+
+            event = observed.get(slot, {}).get(revision)
+
+            if (
+                fresh(previous, now)
+                and stamp - previous["last_seen"] <= 15
+                and previous.get("date") == today
+                and previous.get("revisions", {}).get(slot) == revision
+                and previous.get("sensors", {}).get(slot) == "PRESENT"
+                and incoming[slot] == "EMPTY"
+                and schedule_status(entry, event, now) == "Due"
+            ):
+
+                observed.setdefault(slot, {})[revision] = {
+                    "revision": revision,
+                    "medicine": entry["medicine"],
+                    "at": stamp
+                }
+
+        cutoff = (
+            now.date() - timedelta(days=29)
+        ).isoformat()
+
+        p["events"] = {
+            d: value for d, value in events.items()
+            if d >= cutoff and value
+        }
+
+        p["device"] = {
+            "last_seen": stamp,
+            "date": today,
+            "revisions": revisions,
+            "sensors": {
+                s: incoming[s] for s in SLOTS
+            }
+        }
+
+        return p
+
+    try:
+        p = patient_ref(PATIENT_ID).transaction(update)
+
+    except ValueError:
+        return jsonify(
+            error="Register configured patient first"
+        ), 404
+
+    view = device_view(p, now)
+
+    return jsonify(
+        patient_id=PATIENT_ID,
+        date=today,
+        rows=view["rows"],
+        observation_window=60
+    )
+
+
+@app.get("/health")
+def health():
+    return jsonify(ok=True)
+
+
+if __name__ == "__main__":
+
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", "10000")),
+        debug=False
+    )
+
