@@ -660,7 +660,19 @@ Delete Medicine
 <div class="card">
 
 <h2>Recent Removal Observations</h2>
+{% if session.role == 'caregiver' %}
 
+<a class="button"
+href="/history/{{pid}}?period=week">
+View Weekly History
+</a>
+
+<a class="button"
+href="/history/{{pid}}?period=month">
+View Monthly History
+</a>
+
+{% endif %}
 <div id="history"></div>
 
 </div>
@@ -1051,7 +1063,127 @@ def delete_schedule(pid):
 
     return redirect("/patient/" + pid)
 
+@app.get("/history/<pid>")
+@caregiver_required
+def patient_history_report(pid):
 
+    p = authorized_patient(pid)
+
+    period = request.args.get("period", "week")
+    days = 30 if period == "month" else 7
+
+    today = datetime.now(TZ).date()
+    start = today - timedelta(days=days - 1)
+
+    rows = []
+    counts = {slot: 0 for slot in SLOTS}
+    observed_days = set()
+
+    for day, slots in (p.get("events") or {}).items():
+
+        if not start.isoformat() <= day <= today.isoformat():
+            continue
+
+        for slot in SLOTS:
+
+            for event in (slots.get(slot) or {}).values():
+
+                stamp = event.get("at")
+
+                if not isinstance(stamp, (int, float)):
+                    continue
+
+                when = datetime.fromtimestamp(stamp, TZ)
+
+                rows.append({
+                    "at": stamp,
+                    "when": when.strftime("%d-%m-%Y %I:%M:%S %p"),
+                    "slot": slot,
+                    "medicine": event.get("medicine", "")
+                })
+
+                counts[slot] += 1
+                observed_days.add(when.date())
+
+    rows.sort(key=lambda r: r["at"], reverse=True)
+
+    return page("""
+    <h1>Patient History - {{pid}}</h1>
+
+    <div class="card">
+    <h2>{{p.name}}</h2>
+
+    <a class="button" href="/patient/{{pid}}">
+    Back to Dashboard</a>
+
+    <a class="button" href="/history/{{pid}}?period=week">
+    Weekly History</a>
+
+    <a class="button" href="/history/{{pid}}?period=month">
+    Monthly History</a>
+
+    <h2>Last {{days}} Days</h2>
+
+    <p>{{start}} to {{today}}</p>
+
+    <h3>Total Removals: {{rows|length}}</h3>
+
+    <p>Days with observations: {{active_days}}</p>
+
+    {% for slot, count in counts.items() %}
+
+    <p>{{slot|capitalize}}: {{count}} observations</p>
+
+    <div style="background:#e5eeee;height:20px;">
+    <div style="background:#087f84;height:20px;
+    width:{{count * 100 / max_count}}%;">
+    </div>
+    </div>
+
+    {% endfor %}
+    </div>
+
+    <div class="card">
+    <h2>Detailed Medicine History</h2>
+
+    <div style="overflow-x:auto">
+    <table>
+    <tr>
+    <th>Date and Time</th>
+    <th>Compartment</th>
+    <th>Tablet Name</th>
+    <th>Status</th>
+    </tr>
+
+    {% for row in rows %}
+    <tr>
+    <td>{{row.when}}</td>
+    <td>{{row.slot|capitalize}}</td>
+    <td>{{row.medicine}}</td>
+    <td>Removal detected</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No records found</td></tr>
+    {% endfor %}
+
+    </table>
+    </div>
+    </div>
+
+    <p>IR sensors detect package removal,
+    not actual medicine consumption.</p>
+
+    """,
+    p=p,
+    pid=pid,
+    days=days,
+    start=start,
+    today=today,
+    rows=rows,
+    counts=counts,
+    active_days=len(observed_days),
+    max_count=max([1] + list(counts.values()))
+    )
 @app.get("/legacy")
 @caregiver_required
 def legacy():
@@ -1070,7 +1202,9 @@ def legacy():
         records=records
     )
 @app.post("/api/device/sync")
+
 def device_sync():
+    
 
     supplied = request.headers.get("X-API-Key", "")
 
